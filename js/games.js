@@ -68,15 +68,15 @@
       ui.area.innerHTML = q.html;
       if (q.sound) {
         const play = () => P.sound.fx(q.sound);
-        ui.replay(play); ctx.later(play, 2200);
+        ui.replay(play); ctx.later(play, 2900);
         ui.area.querySelector(".play-sound").addEventListener("click", play);
       }
       ui.area.querySelectorAll("[data-ok]").forEach((b) => b.addEventListener("click", () => {
         if (locked) return;
         if (b.dataset.ok === "1") {
-          locked = true; b.classList.add("right"); ui.status("Benar! Pintar.", "good"); round++;
-          ctx.later(next, 900);
-        } else { b.classList.add("wrong"); b.disabled = true; ui.status("Belum tepat, coba lagi.", "bad"); }
+          locked = true; b.classList.add("right"); ui.status("Benar! Pintar.", "good"); speak("Benar! Pintar."); round++;
+          ctx.later(next, 2100);
+        } else { b.classList.add("wrong"); b.disabled = true; ui.status("Coba yang lain, yuk.", "bad"); speak("Coba yang lain, yuk."); }
       }));
     }
     next();
@@ -139,9 +139,9 @@
       if (deck[a] === deck[b]) {
         found++; open = [];
         cards[a].classList.add("right"); cards[b].classList.add("right");
-        ui.status("Ketemu pasangannya!", "good");
+        ui.status("Ketemu pasangannya!", "good"); speak("Ketemu pasangannya!");
         ui.progress(P.dots(found, ids.length));
-        if (found === ids.length) ctx.later(() => finish(ui, "pasangan", ctx, () => memoryGame(view, ctx)), 900);
+        if (found === ids.length) ctx.later(() => finish(ui, "pasangan", ctx, () => memoryGame(view, ctx)), 1900);
       } else {
         ui.status("Beda teman. Ingat tempatnya, ya.");
         ctx.later(() => {
@@ -217,8 +217,8 @@
       else {
         [order[pick], order[i]] = [order[i], order[pick]]; pick = null; P.sound.fx("tap");
         if (order.every((v, k) => v === k)) {
-          over = true; draw(); ui.status("Gambarnya utuh!", "good");
-          return ctx.later(() => finish(ui, "puzzle", ctx, () => puzzleGame(view, ctx)), 1300);
+          over = true; draw(); ui.status("Gambarnya utuh!", "good"); speak("Gambarnya utuh!");
+          return ctx.later(() => finish(ui, "puzzle", ctx, () => puzzleGame(view, ctx)), 2000);
         }
       }
       draw();

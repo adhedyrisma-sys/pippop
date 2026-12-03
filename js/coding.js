@@ -92,7 +92,7 @@
         const d = DIRS[queue[i]], nx = pos.x + d.dx, ny = pos.y + d.dy;
         if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || level.map[ny][nx] === "#") {
           runner.classList.add("bump"); lock(false);
-          return say(`Ups, mentok di langkah ke-${i + 1}. Coba ubah, ya.`, "bad");
+          return say("Ups, mentok. Coba ubah, ya.", "bad");
         }
         pos = { x: nx, y: ny }; place(); i++;
         if (level.map[ny][nx] === "*") { got.add(nx + "," + ny); view.querySelector(`[data-xy="${nx},${ny}"] .coin`).classList.add("taken"); P.sound.fx("tap"); }
@@ -101,7 +101,7 @@
           const fresh = P.store.finishLevel(level.id);
           ctx.refresh();
           view.querySelector(".next").hidden = false;
-          return say(fresh ? "Hore, berhasil! Kamu dapat 1 bintang." : "Hore, berhasil lagi!", "good");
+          return say(fresh ? "Hore, berhasil! Kamu dapat satu bintang." : "Hore, berhasil lagi!", "good");
         }
         ctx.later(step, 480);
       };
@@ -112,7 +112,7 @@
       const b = e.target.closest("button");
       if (!b || running) return;
       if (b.dataset.dir) {
-        if (queue.length >= MAX) return say(`Maksimal ${MAX} langkah.`, "bad");
+        if (queue.length >= MAX) return say("Langkahnya sudah penuh.", "bad");
         if (solved) solved = false;
         P.sound.fx("tap"); queue.push(b.dataset.dir); rewind(); draw(); say(`${queue.length} langkah tersusun.`);
       } else if (b.dataset.act === "undo") { queue.pop(); rewind(); draw(); say(`${queue.length} langkah tersusun.`); }
@@ -148,8 +148,9 @@
         : `<div class="pattern">${seq.map((it) => `<span>${pic(it)}</span>`).join("")}<span class="blank">?</span></div>
            <div class="choices">${opts.map((it) => `<button type="button" class="choice shape-choice" data-v="${it[0]}" aria-label="${NAMES[it[0]]}">${pic(it)}</button>`).join("")}</div>
            <p class="status" role="status"></p>`) + `</div>`;
-      view.querySelector(".listen").addEventListener("click", () => P.sound.speak(line, { force: true }));
+      view.querySelector(".listen").addEventListener("click", () => P.sound.speak(done ? "Hebat, semua selesai" : line, { force: true }));
       if (done) {
+        P.sound.speak("Hebat, semua selesai");
         P.store.finishLogic(id); ctx.refresh();
         view.querySelector(".again").addEventListener("click", () => { round = 0; next(); });
         return;
@@ -160,8 +161,8 @@
         const st = view.querySelector(".status");
         if (b.dataset.v === answer[0]) {
           locked = true; b.classList.add("right"); view.querySelector(".blank").innerHTML = pic(answer);
-          st.textContent = "Benar!"; st.dataset.kind = "good"; P.sound.fx("good"); round++; ctx.later(next, 1100);
-        } else { b.classList.add("wrong"); b.disabled = true; st.textContent = "Coba yang lain, yuk."; P.sound.fx("soft"); }
+          st.textContent = "Benar!"; st.dataset.kind = "good"; P.sound.fx("good"); P.sound.speak("Benar! Pintar."); round++; ctx.later(next, 2100);
+        } else { b.classList.add("wrong"); b.disabled = true; st.textContent = "Coba yang lain, yuk."; P.sound.fx("soft"); P.sound.speak(st.textContent); }
       }));
       if (round === 0) ctx.later(() => P.sound.speak(line), 300);
     }
@@ -187,7 +188,7 @@
     const box = view.querySelector(".garden"), st = view.querySelector(".status");
     const show = (t) => { box.innerHTML = plant(stage); st.textContent = t; };
     show(lines[0]);
-    view.querySelector(".listen").addEventListener("click", () => P.sound.speak(st.textContent, { force: true }));
+    view.querySelector(".listen").addEventListener("click", () => P.sound.speak(lines[stage], { force: true }));
     view.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
       if (stage >= 4) { stage = 0; show(lines[0]); return P.sound.speak(lines[0]); }
       if (b.dataset.c === need[stage]) {

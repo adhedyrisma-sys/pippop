@@ -1,4 +1,5 @@
-/* Suara: narasi (suara perangkat) dan efek buatan (WebAudio). */
+/* Suara: narasi dan efek dari rekaman di assets/audio/suara/.
+   Kalimat atau bunyi yang belum punya rekaman memakai suara perangkat / nada buatan. */
 (function () {
   const P = window.PIPPOP;
   let ac;
@@ -24,8 +25,59 @@
   }
   let warned = false, watch = null;
 
+  /* ---------- Narasi rekaman ---------- */
+  const DIR = "assets/audio/suara/";
+  const norm = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const player = new Audio();
+  let playing = null, primed = false;
+
+  /* HP tertentu hanya mengizinkan pemutar yang pernah dijalankan saat ada sentuhan */
+  const SILENT = "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAACAgICAgICAgICAgICAgICA";
+  function prime() {
+    if (primed) return;
+    primed = true;
+    if (!playing) { player.src = SILENT; player.play().catch(() => {}); }
+    if (enabled()) ["tap", "good", "soft"].forEach(load);
+  }
+  ["pointerup", "keydown"].forEach((t) => document.addEventListener(t, prime, true));
+  document.addEventListener("visibilitychange", () => {
+    if (!playing) return;
+    if (document.hidden) player.pause(); else player.play().catch(() => {});
+  });
+
+  function stopVoice() {
+    playing = null; current = null; clearTimeout(watch);
+    player.onended = player.onerror = null; player.pause();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+  }
+
   function speak(text, opt = {}) {
     if (!enabled() && !opt.force) return;
+    stopVoice();
+    const file = P.voices && P.voices[norm(text)];
+    if (file) record(file, text, opt); else device(text, opt);
+  }
+
+  function record(file, text, opt) {
+    const mine = (playing = {});
+    const close = () => { playing = null; P.music.unduck(); };
+    const broken = () => { if (playing !== mine) return; close(); device(text, opt); };
+    player.onended = () => { if (playing !== mine) return; close(); if (opt.onend) opt.onend(); };
+    player.onerror = broken;
+    player.src = `${DIR}${file}.mp3`;
+    player.volume = opt.volume || 1;
+    /* mode malam: dibacakan sedikit lebih pelan */
+    player.defaultPlaybackRate = player.playbackRate = opt.rate && opt.rate < 0.8 ? 0.92 : 1;
+    P.music.duck(30000);
+    player.play().then(() => { const box = document.getElementById("voice-warn"); if (box) box.remove(); }).catch((e) => {
+      if (playing !== mine || e.name === "AbortError") return;
+      /* narasi otomatis sebelum ada sentuhan memang ditolak browser */
+      if (e.name === "NotAllowedError") { close(); if (opt.onfail) opt.onfail(); } else broken();
+    });
+  }
+
+  /* ---------- Cadangan: suara bawaan perangkat ---------- */
+  function device(text, opt = {}) {
     const fail = () => {
       if (opt.onfail) opt.onfail();
       if (opt.force || !warned) { warned = true; if (!opt.quiet) warn(); }
@@ -61,7 +113,7 @@
     P.music.duck(text.length * 110 + 2000);
     speechSynthesis.speak(u);
   }
-  const hush = () => { current = null; clearTimeout(watch); if ("speechSynthesis" in window) speechSynthesis.cancel(); P.music.unduck(); };
+  const hush = () => { stopVoice(); P.music.unduck(); };
 
   /* satu nada meluncur: dari f1 ke f2 */
   function tone(at, dur, f1, f2, type = "sine", vol = 0.2, cutoff = 4000) {
@@ -92,16 +144,39 @@
     soft: () => tone(0, .2, 330, 280, "sine", .12),
     tap:  () => tone(0, .08, 700, 900, "sine", .1)
   };
-  function fx(name) {
-    if (!enabled()) return;
+  /* ---------- Efek rekaman ---------- */
+  const LOUD = { tap: 0.35, good: 0.5, soft: 0.45 };
+  const clips = {};
+  function context() {
     const A = window.AudioContext || window.webkitAudioContext;
-    if (!A || !FX[name]) return;
+    if (!A) return null;
     ac = ac || new A();
     if (ac.state === "suspended") ac.resume();
-    FX[name]();
-    if (name !== "tap") P.music.duck(1100);
+    return ac;
+  }
+  function load(name) {
+    const file = P.sfxFiles && P.sfxFiles[name];
+    if (!file || !context()) return Promise.resolve(null);
+    return clips[name] || (clips[name] = fetch(`${DIR}${file}.mp3`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((b) => ac.decodeAudioData(b))
+      .catch(() => { delete clips[name]; return null; }));
+  }
+  let last = "";
+  function fx(name) {
+    if (!enabled() || !FX[name] || !context()) return;
+    load(name).then((clip) => {
+      if (!enabled()) return;
+      last = clip ? "rekaman" : "buatan";
+      if (!clip) return FX[name]();
+      const src = ac.createBufferSource(), gain = ac.createGain();
+      src.buffer = clip; gain.gain.value = LOUD[name] || 0.8;
+      src.connect(gain).connect(ac.destination); src.start();
+    });
+    if (name !== "tap" && !playing) P.music.duck(1600);
   }
 
-  P.sound = { speak, hush, fx, contextState: () => (ac ? ac.state : "belum dibuat") };
+  P.sound = { speak, hush, fx, contextState: () => (ac ? ac.state : "belum dibuat"),
+    state: () => ({ voice: playing ? player.src.split("/").pop() : null, paused: player.paused, time: player.currentTime, rate: player.playbackRate, error: player.error ? player.error.code : null, fx: last }) };
   P.animals = { pip: "Kwek kwek!", pop: "Meong!", koko: "Krok krok!", bobo: "Grrr!", lulu: "Nyam nyam!", gajo: "Teeet!", leo: "Aum!", momo: "Hmm hmm!", nino: "Uu aa!", pino: "Kwik kwik!", jeje: "Hai hai!", ruru: "Hihi!" };
 })();

@@ -14,7 +14,7 @@
 
   /* kerangka beberapa ronde; make() memberi { line, html, ordered } */
   function rounds(view, ctx, cfg) {
-    let round = 0, last = null;
+    let round = 0, last = null, said = "";
     function next() {
       if (round >= cfg.total) {
         view.innerHTML = head(cfg.title, P.dots(cfg.total, cfg.total)) + `<div class="logic-stage glass"><div class="done">${P.icon("star", "big-star")}<h2>Hebat, semua selesai</h2>
@@ -22,7 +22,7 @@
         P.store.finishLogic(cfg.id); ctx.refresh();
         view.querySelector(".listen").addEventListener("click", () => P.sound.speak("Hebat, semua selesai", { force: true }));
         view.querySelector(".again").addEventListener("click", () => { round = 0; next(); });
-        P.sound.fx("good");
+        P.sound.fx("good"); P.sound.speak("Hebat, semua selesai");
         return;
       }
       const q = cfg.make(round, last); last = q.key;
@@ -31,7 +31,7 @@
       view.querySelector(".listen").addEventListener("click", () => P.sound.speak(q.line, { force: true }));
       let step = 0, locked = false;
       const need = view.querySelectorAll("[data-order]").length;
-      const win = () => { locked = true; round++; st.textContent = "Benar!"; st.dataset.kind = "good"; P.sound.fx("good"); ctx.later(next, 1200); };
+      const win = () => { locked = true; round++; st.textContent = "Benar!"; st.dataset.kind = "good"; P.sound.fx("good"); P.sound.speak("Benar! Pintar."); ctx.later(next, 2100); };
       view.querySelectorAll(".pick-card[data-ok], .pick-card[data-order]").forEach((b) => b.addEventListener("click", () => {
         if (locked || b.classList.contains("right")) return;
         const ordered = b.dataset.order !== undefined;
@@ -43,10 +43,12 @@
           st.textContent = "Lanjut!"; st.dataset.kind = "good"; P.sound.fx("tap");
         } else {
           b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
-          st.textContent = "Coba yang lain, yuk."; st.dataset.kind = ""; P.sound.fx("soft");
+          st.textContent = "Coba yang lain, yuk."; st.dataset.kind = ""; P.sound.fx("soft"); P.sound.speak("Coba yang lain, yuk.");
         }
       }));
-      if (round === 0) ctx.later(() => P.sound.speak(q.line), 300);
+      /* dibacakan di awal dan setiap kali pertanyaannya berganti */
+      if (round === 0 || q.line !== said) ctx.later(() => P.sound.speak(q.line), 300);
+      said = q.line;
     }
     next();
   }
@@ -157,7 +159,7 @@
     function start() {
       if (level >= lengths.length) {
         P.store.finishLogic("ingat"); ctx.refresh(); P.sound.fx("good");
-        sub.innerHTML = P.dots(lengths.length, lengths.length); st.textContent = "Hebat, ingatanmu kuat!"; st.dataset.kind = "good"; busy = true; level = 0;
+        sub.innerHTML = P.dots(lengths.length, lengths.length); st.textContent = "Hebat, semua selesai!"; st.dataset.kind = "good"; P.sound.speak(st.textContent); busy = true; level = 0;
         view.querySelector(".replay").innerHTML = P.icon("play") + "Main lagi"; seq = [];
         return;
       }
@@ -169,7 +171,7 @@
       if (busy) return;
       const i = Number(b.dataset.i); light(i, 250);
       if (i !== seq[at]) { P.sound.fx("soft"); st.textContent = "Belum sama. Lihat lagi, ya."; busy = true; return ctx.later(show, 900); }
-      if (++at === seq.length) { busy = true; level++; st.textContent = "Benar!"; st.dataset.kind = "good"; P.sound.fx("good"); ctx.later(start, 1100); }
+      if (++at === seq.length) { busy = true; level++; st.textContent = "Benar!"; st.dataset.kind = "good"; P.sound.fx("good"); P.sound.speak("Benar! Pintar."); ctx.later(start, 2000); }
     }));
     view.querySelector(".replay").addEventListener("click", () => {
       view.querySelector(".replay").innerHTML = P.icon("play") + "Lihat lagi";
