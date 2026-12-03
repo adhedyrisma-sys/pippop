@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PipPop</title>
+  <meta name="description" content="PipPop: coret, logika, dongeng, dan main untuk balita.">
+  <meta name="theme-color" content="#f3e6ec">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Lewati ke isi</a>
+  <div class="shell">
+    <aside class="side glass">
+      <a class="brand" href="#/beranda" aria-label="PipPop, ke beranda"><img class="logo-word" src="assets/logo.svg" alt=""><img class="logo-mark" src="assets/logo-mark.svg" alt=""></a>
+      <nav id="nav" aria-label="Menu utama"></nav>
+      <div class="side-foot">
+        <p class="side-label">Untuk Bunda</p>
+        <a href="#/progres" data-nav="progres" id="side-progress"></a>
+        <a href="#/profil" data-nav="profil" id="side-profile"></a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="top">
+        <a class="brand compact" href="#/beranda" aria-label="PipPop, ke beranda"><img class="logo-word" src="assets/logo.svg" alt=""></a>
+        <form class="search" id="search-form" role="search">
+          <span id="search-icon"></span>
+          <input id="search" type="search" placeholder="Cari..." aria-label="Cari lembar kerja" autocomplete="off">
+        </form>
+        <a class="pill" id="stars" href="#/progres"></a>
+        <button type="button" class="round-btn" id="music" aria-label="Musik"></button>
+        <button type="button" class="round-btn" id="sound" aria-label="Suara"></button>
+        <button type="button" class="round-btn" id="dark" aria-label="Mode gelap"></button>
+        <a class="round-btn" id="profile-link" href="#/profil" aria-label="Profil anak"></a>
+      </header>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <dialog id="sheet-dialog" aria-labelledby="dlg-title"></dialog>
+  <div id="print-area" aria-hidden="true"></div>
+  <noscript>PipPop membutuhkan JavaScript.</noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/ilustrasi.js"></script>
+  <script src="js/terapkan.js"></script>
+  <script src="js/logo.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/pics.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/sheets2.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/coret.js"></script>
+  <script src="js/coding.js"></script>
+  <script src="js/logika.js"></script>
+  <script src="js/dongeng.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

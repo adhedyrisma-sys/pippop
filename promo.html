@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PipPop · Teman belajar si kecil</title>
+  <meta name="description" content="Coret, logika, dongeng, dan main untuk balita.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/promo.css">
+</head>
+<body>
+  <div class="promo">
+    <header>
+      <a class="brand" href="promo.html" aria-label="PipPop"><img class="logo-word" src="assets/logo.svg" alt=""></a>
+      <a class="btn soft" href="index.html">Coba aplikasinya</a>
+    </header>
+    <main>
+      <section class="hero glass">
+        <div>
+          <img class="hero-logo" src="assets/logo-full.svg" alt="PipPop, bermain sambil belajar">
+          <p class="kicker">Untuk Bunda dengan anak usia 1–6 tahun</p>
+          <h1>Waktu bermain jadi waktu belajar</h1>
+          <p>Mencoret, berlogika, mendengar dongeng, dan bermain dalam satu dunia PipPop.</p>
+          <div class="row"><a class="btn primary" href="#paket">Lihat paket</a><a class="btn soft" href="index.html">Coba contoh</a></div>
+        </div>
+        <div class="crew">
+          <img src="assets/img/bobo.png" alt="Bobo, beruang merah muda membawa krayon">
+          <img src="assets/img/pip.png" alt="Pip, bebek kecil berjas hujan kuning">
+          <img src="assets/img/pop.png" alt="Pop, kucing ungu membawa balok susun">
+          <img src="assets/img/koko.png" alt="Koko, katak hijau berpayung daun">
+        </div>
+      </section>
+
+      <section class="features">
+        <article class="pink"><span class="badge" data-fun="coret"></span><h2>PipPop Coret</h2><p>Menebalkan garis dan huruf, mencocokkan bayangan, mewarnai. Di layar atau unduh PDF.</p></article>
+        <article class="purple"><span class="badge" data-fun="logika"></span><h2>PipPop Logika</h2><p>Susun panah, tebak pola, dan coba sebab-akibat dengan petunjuk suara.</p></article>
+        <article class="green"><span class="badge" data-fun="dongeng"></span><h2>PipPop Dongeng</h2><p>Buku cerita bergambar dan cerita bersuara, ada mode malam.</p></article>
+        <article class="yellow"><span class="badge" data-fun="main"></span><h2>PipPop Main</h2><p>Puzzle, sortir warna, tebak suara, dan lainnya. Sesi singkat tanpa Game Over.</p></article>
+      </section>
+
+      <section class="price glass" id="paket">
+        <h2>Paket PipPop</h2>
+        <p class="amount">Harga segera diumumkan</p>
+        <ul>
+          <li>Empat zona: Coret, Logika, Dongeng, Main</li>
+          <li>75 paket lembar kerja, 750 lembar siap unduh dan cetak</li>
+          <li>Nyaman di tablet dan HP</li>
+        </ul>
+        <button class="btn primary" type="button" disabled>Pembelian belum dibuka</button>
+      </section>
+    </main>
+    <footer>PipPop · Dampingi si kecil saat menggunakan layar.</footer>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/icons.js"></script>
+  <script>try { document.body.classList.toggle("night", !!JSON.parse(localStorage.getItem("pippop:v1") || "{}").night); } catch (e) {}</script>
+  <script>document.querySelectorAll("[data-fun]").forEach((e) => (e.innerHTML = PIPPOP.fun(e.dataset.fun)));</script>
+</body>
+</html>
